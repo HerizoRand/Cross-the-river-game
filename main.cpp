@@ -2,12 +2,15 @@
 #include <string>
 using namespace std;
 
-void printboard(char board[2][3]);
+void printBoard(char board[2][3]);
 bool isBoatEmpty(char );
-string crossRiver(string );
+string crossRiver(string& );
 void readItemFromShore(string , char board[2][3]);
-void loadItem(char board[2][3], int , int , char& );
-void unloadItem(char board[2][3], int , int , char );
+void loadItem(char board[2][3], string , int , char& );
+void unloadItem(char board[2][3], string , int , char& );
+bool isWinning(char board[2][3]);
+bool isLoosing(char board[2][3]);
+
 
 int main() {
 	/* 
@@ -31,30 +34,70 @@ int main() {
 	*/
 
 
-	char board[2][3] = { {' ' , ' ', ' '},{'W', 'C', 'C'} };
+	char board[2][3] = { {' ' , ' ', ' '},
+						 {'W', 'G', 'C'} };
 	char boat = ' ';
 	string shore = "near";
-	int row, col; 
+	int col = 1; 
+
+	while (true) {
+		printBoard(board);
+		cout << "Your are in the " << shore << " shore" << endl;
+
+		/*
+		* User input
+		*/
+		cout << "Choose the item you want to grab : ";
+		cin >> col;
+
+		if (col == 3) {
+			shore = crossRiver(shore);
+		}
+		else {
+			loadItem(board, shore, col, boat);
+			shore = crossRiver(shore);
+			unloadItem(board, shore, col, boat);
+		}
 
 
-	printboard(board);
-		
-	cin >> col;
-	loadItem(board, 1, col, boat);
-	printboard(board);
-	unloadItem(board, 0, col, boat);
-	printboard(board);
+		if (isWinning(board)) {
+			printBoard(board);
+			cout << "you have win";
+			break;
+		}
+		if (isLoosing(board)) {
+			printBoard(board);
+			cout << "Game over";
+			break;
+		}
+	}
 }
 
 bool isBoatEmpty(char boat) {
 	if (boat == ' ') return true;
 }
-string crossRiver(string shore) {
-	return shore == "near" ? "far" : "near";
+
+string crossRiver(string &shore) {
+	cout << "inside cross river " << shore << endl;
+	if (shore == "near") return "far";
+	return "near";
 }
+
 int shoreRow(string shore) {
 	return shore == "near" ? 1 : 0;
 }
+void loadItem(char board[2][3], string shore, int col, char &boat) {
+	// take one item from the shore into the boat 
+	boat = board[shoreRow(shore)][col];
+	board[shoreRow(shore)][col] = ' ';
+}
+
+void unloadItem(char board[2][3], string shore, int col, char &boat) {
+	// take the item from the boat into the shore 
+	board[shoreRow(shore)][col] = boat;
+	boat = ' ';
+}	  
+
 
 void readItemFromShore(string shore, char board[2][3]) {
 	if (shore == "near") {
@@ -71,18 +114,7 @@ void readItemFromShore(string shore, char board[2][3]) {
 	}
 }
 
-void loadItem(char board[2][3], int row, int column, char &boat) {
-	// take one item from the shore into the boat 
-	boat = board[row][column];
-	board[row][column] = ' ';
-}
-void unloadItem(char board[2][3], int row, int column, char boat) {
-	// take the item from the boat into the shore 
-	board[row][column] = boat;
-	boat = ' ';
-}
-
-void printboard(char board[2][3]) {
+void printBoard(char board[2][3]) {
 	for (int i = 0; i < 2; i++) {
 		for (int j = 0; j < 3; j++) {
 			cout << " " << board[i][j] << " ";
@@ -95,4 +127,36 @@ void printboard(char board[2][3]) {
 			cout << " - - - - - - " << endl;
 		}
 	}
+}
+
+bool isWinning(char board[2][3]) {
+	/*
+	* Winning condition 
+	*	all items need to be in far shore
+	*/
+	char winningState[2][3] = { {'W', 'G', 'C'}, {' ',' ', ' '} };
+
+	if (board[0] == winningState[0]) return true;
+	return false;
+}
+bool isLoosing(char board[2][3]) {
+	/*
+	* Loosing condition
+	*	The fox cannot be left with the goose
+	*	The goose cannot be left with the corn
+	*/
+	char loosingState[2][3] = { {'W','G', ' '}, {' ','G', 'C'}};
+
+
+	for (int i = 0; i < 2; i++) {
+		bool match = true;
+		for (int j = 0; j < 3; j++) {
+			if (board[i][j] != loosingState[i][j]) {
+				match = false;
+				break;
+			}
+		}
+		if (match) return true;
+	}
+	return false;
 }
