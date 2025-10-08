@@ -9,7 +9,8 @@ void readItemFromShore(string , char board[2][3]);
 void loadItem(char board[2][3], string , int , char& );
 void unloadItem(char board[2][3], string , int , char& );
 bool isWinning(char board[2][3]);
-bool isLoosing(char board[2][3]);
+bool isLoosing(char board[2][3], string);
+bool isItemExist(char);
 
 
 int main() {
@@ -55,6 +56,7 @@ int main() {
 		}
 		else {
 			loadItem(board, shore, col, boat);
+			if (!isItemExist(boat)) continue;
 			shore = crossRiver(shore);
 			unloadItem(board, shore, col, boat);
 		}
@@ -65,7 +67,7 @@ int main() {
 			cout << "you have win";
 			break;
 		}
-		if (isLoosing(board)) {
+		if (isLoosing(board, shore)) {
 			printBoard(board);
 			cout << "Game over";
 			break;
@@ -76,6 +78,7 @@ int main() {
 bool isBoatEmpty(char boat) {
 	if (boat == ' ') return true;
 }
+bool isItemExist(char boat) { return boat != ' ' ? true : false; };
 
 string crossRiver(string &shore) {
 	cout << "inside cross river " << shore << endl;
@@ -83,18 +86,21 @@ string crossRiver(string &shore) {
 	return "near";
 }
 
-int shoreRow(string shore) {
+int getShoreRow(string shore) {
 	return shore == "near" ? 1 : 0;
+}
+int getShoreRowOpposite(string shore) {
+	return shore == "near" ? 0 : 1;
 }
 void loadItem(char board[2][3], string shore, int col, char &boat) {
 	// take one item from the shore into the boat 
-	boat = board[shoreRow(shore)][col];
-	board[shoreRow(shore)][col] = ' ';
+	boat = board[getShoreRow(shore)][col];
+	board[getShoreRow(shore)][col] = ' ';
 }
 
 void unloadItem(char board[2][3], string shore, int col, char &boat) {
 	// take the item from the boat into the shore 
-	board[shoreRow(shore)][col] = boat;
+	board[getShoreRow(shore)][col] = boat;
 	boat = ' ';
 }	  
 
@@ -134,12 +140,14 @@ bool isWinning(char board[2][3]) {
 	* Winning condition 
 	*	all items need to be in far shore
 	*/
-	char winningState[2][3] = { {'W', 'G', 'C'}, {' ',' ', ' '} };
+	char winningState[3] = {'W', 'G', 'C'};
 
-	if (board[0] == winningState[0]) return true;
-	return false;
+	for (int i = 0; i < 3; i++) {
+		if (board[0][i] != winningState[i]) return false;
+	}
+	return true;
 }
-bool isLoosing(char board[2][3]) {
+bool isLoosing(char board[2][3], string shore) {
 	/*
 	* Loosing condition
 	*	The fox cannot be left with the goose
@@ -147,16 +155,16 @@ bool isLoosing(char board[2][3]) {
 	*/
 	char loosingState[2][3] = { {'W','G', ' '}, {' ','G', 'C'}};
 
-
 	for (int i = 0; i < 2; i++) {
 		bool match = true;
 		for (int j = 0; j < 3; j++) {
-			if (board[i][j] != loosingState[i][j]) {
+			if (board[getShoreRowOpposite(shore)][j] != loosingState[i][j]) {
 				match = false;
 				break;
 			}
 		}
 		if (match) return true;
 	}
+	
 	return false;
 }
